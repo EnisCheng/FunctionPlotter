@@ -14,7 +14,7 @@
 
 | 版本 | 文件 | 说明 |
 | --- | --- | --- |
-| 安装版 | [FunctionPlotter-Setup-1.0.0-win64.exe](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/FunctionPlotter-Setup-1.0.0-win64.exe) | 安装到当前用户目录，无需管理员权限；创建开始菜单 / 桌面快捷方式，并注册卸载入口 |
+| 安装版 | [FunctionPlotter-Setup-1.0.0-win64.exe](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/FunctionPlotter-Setup-1.0.0-win64.exe) | 安装到当前用户目录；创建开始菜单 / 桌面快捷方式，并注册卸载入口 |
 | 便携版 | [FunctionPlotter-1.0.0-win64-portable.zip](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/FunctionPlotter-1.0.0-win64-portable.zip) | 解压后直接运行 `FunctionPlotter.exe`，不写注册表 |
 
 校验文件：[SHA256SUMS.txt](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/SHA256SUMS.txt)

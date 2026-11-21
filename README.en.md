@@ -14,7 +14,7 @@ Download from the [v1.0.0 release](https://github.com/EnisCheng/FunctionPlotter/
 
 | Build | File | Notes |
 | --- | --- | --- |
-| Installer | [FunctionPlotter-Setup-1.0.0-win64.exe](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/FunctionPlotter-Setup-1.0.0-win64.exe) | Per-user install, no administrator rights; creates Start Menu / desktop shortcuts and an uninstall entry |
+| Installer | [FunctionPlotter-Setup-1.0.0-win64.exe](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/FunctionPlotter-Setup-1.0.0-win64.exe) | Per-user install; creates Start Menu / desktop shortcuts and an uninstall entry |
 | Portable | [FunctionPlotter-1.0.0-win64-portable.zip](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/FunctionPlotter-1.0.0-win64-portable.zip) | Extract and run `FunctionPlotter.exe`; no registry changes |
 
 Checksums: [SHA256SUMS.txt](https://github.com/EnisCheng/FunctionPlotter/releases/download/v1.0.0/SHA256SUMS.txt)
