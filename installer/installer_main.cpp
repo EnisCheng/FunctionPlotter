@@ -103,8 +103,16 @@ bool extractPayload(const fs::path& target, std::wstring& error) {
         SHCreateDirectoryExW(nullptr, target.c_str(), nullptr);
     if (directoryResult != ERROR_SUCCESS &&
         directoryResult != ERROR_ALREADY_EXISTS) {
-        error = L"无法创建安装目录。\nUnable to create the install folder.\n\n" +
-                target.wstring() + L"\nError " + std::to_wstring(directoryResult);
+        if (directoryResult == ERROR_ACCESS_DENIED) {
+            error = L"没有权限创建安装目录。\n\n"
+                    L"请关闭安装程序，右键 FunctionPlotter-Setup-*.exe，"
+                    L"选择“以管理员身份运行”后重试。\n\n"
+                    L"Access denied. Please close setup, right-click the "
+                    L"installer, and choose 'Run as administrator'.";
+        } else {
+            error = L"无法创建安装目录。\nUnable to create the install folder.\n\n" +
+                    target.wstring() + L"\nError" + std::to_wstring(directoryResult);
+        }
         return false;
     }
 
@@ -116,7 +124,15 @@ bool extractPayload(const fs::path& target, std::wstring& error) {
     HANDLE file = CreateFileW(zipPath.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
                               FILE_ATTRIBUTE_TEMPORARY, nullptr);
     if (file == INVALID_HANDLE_VALUE) {
-        error = L"无法写入临时文件。\nUnable to write a temporary file.";
+        const DWORD err = GetLastError();
+        if (err == ERROR_ACCESS_DENIED) {
+            error = L"没有权限写入安装目录。\n\n"
+                    L"请以管理员身份重新运行本安装程序。\n\n"
+                    L"Access denied writing to the install folder. "
+                    L"Please re-run setup as administrator.";
+        } else {
+            error = L"无法写入临时文件。\nUnable to write a temporary file.";
+        }
         return false;
     }
     DWORD written = 0;
@@ -390,33 +406,35 @@ void createControls(HWND window) {
     createStatic(L"Function Plotter", 28, 22, 520, 38, g_titleFont);
     createStatic(L"Version " FP_VERSION_STRING L"  ·  Windows x64", 30, 62, 520, 22,
                  g_smallFont);
-    createStatic(L"安装到当前用户，无需管理员权限。\n"
-                 L"Installs for the current user. No administrator rights required.",
-                 30, 94, 540, 42, g_bodyFont);
-    createStatic(L"安装位置 / Install location", 30, 142, 400, 20, g_smallFont);
+    createStatic(L"默认安装到当前用户目录。\n"
+                 L"如提示权限不足，请关闭本程序后右键选择\"以管理员身份运行\"再试。\n"
+                 L"Installs per-user by default. If you see a permission error,"
+                 L"close setup and re-run it as administrator.",
+                 30, 94, 540, 86, g_bodyFont);
+    createStatic(L"安装位置 / Install location", 30, 190, 400, 20, g_smallFont);
 
     g_pathEdit = CreateWindowExW(
         WS_EX_CLIENTEDGE, L"EDIT", defaultPath.c_str(),
-        WS_CHILD | WS_VISIBLE | ES_LEFT | ES_AUTOHSCROLL, 30, 164, 420, 30, window,
+        WS_CHILD | WS_VISIBLE | ES_LEFT | ES_AUTOHSCROLL, 30, 218, 420, 30, window,
         reinterpret_cast<HMENU>(IDC_PATH), g_instance, nullptr);
     SendMessageW(g_pathEdit, WM_SETFONT, reinterpret_cast<WPARAM>(g_bodyFont), TRUE);
 
     g_browseButton = CreateWindowExW(
         0, L"BUTTON", L"浏览 / Browse", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
-        456, 164, 114, 30, window, reinterpret_cast<HMENU>(IDC_BROWSE), g_instance,
+        456, 218, 114, 30, window, reinterpret_cast<HMENU>(IDC_BROWSE), g_instance,
         nullptr);
     SendMessageW(g_browseButton, WM_SETFONT, reinterpret_cast<WPARAM>(g_smallFont), TRUE);
 
     g_desktopShortcut = CreateWindowExW(
         0, L"BUTTON", L"桌面快捷方式 / Desktop shortcut",
-        WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 30, 212, 300, 24, window,
+        WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 30, 266, 300, 24, window,
         reinterpret_cast<HMENU>(IDC_DESKTOP_SHORTCUT), g_instance, nullptr);
     SendMessageW(g_desktopShortcut, WM_SETFONT, reinterpret_cast<WPARAM>(g_smallFont), TRUE);
     SendMessageW(g_desktopShortcut, BM_SETCHECK, BST_CHECKED, 0);
 
     g_launchApp = CreateWindowExW(
         0, L"BUTTON", L"安装后启动 / Launch",
-        WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 330, 212, 240, 24, window,
+        WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 330, 266, 240, 24, window,
         reinterpret_cast<HMENU>(IDC_LAUNCH_APP), g_instance, nullptr);
     SendMessageW(g_launchApp, WM_SETFONT, reinterpret_cast<WPARAM>(g_smallFont), TRUE);
     SendMessageW(g_launchApp, BM_SETCHECK, BST_CHECKED, 0);
@@ -427,20 +445,20 @@ void createControls(HWND window) {
     SendMessageW(g_status, WM_SETFONT, reinterpret_cast<WPARAM>(g_smallFont), TRUE);
 
     g_progress = CreateWindowExW(
-        0, PROGRESS_CLASSW, nullptr, WS_CHILD | PBS_MARQUEE, 30, 278, 540, 14, window,
+        0, PROGRESS_CLASSW, nullptr, WS_CHILD | PBS_MARQUEE, 30, 306, 540, 14, window,
         reinterpret_cast<HMENU>(IDC_PROGRESS), g_instance, nullptr);
     SendMessageW(g_progress, PBM_SETMARQUEE, TRUE, 30);
     ShowWindow(g_progress, SW_HIDE);
 
     g_installButton = CreateWindowExW(
         0, L"BUTTON", L"安装 / Install",
-        WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 366, 316, 112, 36, window,
+        WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 330, 350, 112, 36, window,
         reinterpret_cast<HMENU>(IDC_INSTALL), g_instance, nullptr);
     SendMessageW(g_installButton, WM_SETFONT, reinterpret_cast<WPARAM>(g_smallFont), TRUE);
 
     g_cancelButton = CreateWindowExW(
-        0, L"BUTTON", L"取消 / Cancel", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 486,
-        316, 84, 36, window, reinterpret_cast<HMENU>(IDC_CANCEL), g_instance, nullptr);
+        0, L"BUTTON", L"取消 / Cancel", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 458,
+        350, 112, 36, window, reinterpret_cast<HMENU>(IDC_CANCEL), g_instance, nullptr);
     SendMessageW(g_cancelButton, WM_SETFONT, reinterpret_cast<WPARAM>(g_smallFont), TRUE);
 }
 
@@ -463,9 +481,9 @@ LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         DeleteObject(accentBrush);
         HPEN divider = CreatePen(PS_SOLID, 1, RGB(226, 235, 246));
         HGDIOBJ oldPen = SelectObject(dc, divider);
-        MoveToEx(dc, 30, 132, nullptr);
+        MoveToEx(dc, 30, 186, nullptr);
         LineTo(dc, client.right - 30, 132);
-        MoveToEx(dc, 30, 300, nullptr);
+        MoveToEx(dc, 30, 364, nullptr);
         LineTo(dc, client.right - 30, 300);
         SelectObject(dc, oldPen);
         DeleteObject(divider);
@@ -563,7 +581,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     windowClass.hIconSm = windowClass.hIcon;
     RegisterClassExW(&windowClass);
 
-    RECT desired{0, 0, 600, 374};
+    RECT desired{0, 0, 600, 406};
     AdjustWindowRectEx(&desired, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
                        FALSE, 0);
     const int width = desired.right - desired.left;
