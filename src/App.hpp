@@ -58,7 +58,7 @@ private:
         bool showCrosshair{false};
         bool animatePlot{true};
         float animationDuration{0.9f};
-        ZoomMode zoomMode{ZoomMode::Mouse};
+        ZoomMode zoomMode{ZoomMode::Origin};
         Language language{Language::Chinese};
         float lineWidth{2.6f};
         sf::Color lineColor{0x2F, 0x6B, 0xFF};
